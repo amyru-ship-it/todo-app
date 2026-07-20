@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amy's To-Do List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --lc-blue:      #1c7cdb;
+      --lc-blue-lt:   #e8f3fd;
+      --lc-blue-mid:  #c3dff8;
+      --lc-navy:      #0d1f35;
+      --lc-text:      #1a2942;
+      --lc-muted:     #6b7a94;
+      --lc-border:    #dde4ef;
+      --lc-bg:        #f4f7fc;
+      --lc-card:      #ffffff;
+      --lc-overdue:   #e34d4d;
+      --lc-soon:      #d97706;
+      --lc-ok:        #16a34a;
+      --radius-card:  12px;
+      --radius-btn:   8px;
+      --shadow-card:  0 1px 4px rgba(28,124,219,0.07), 0 4px 16px rgba(28,124,219,0.06);
+      --shadow-drag:  0 8px 32px rgba(28,124,219,0.18);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--lc-bg);
+      color: var(--lc-text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--lc-border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      /* LangChain lozenge icon */
+      width: 28px;
+      height: 28px;
+    }
+
+    .header-brand span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--lc-muted);
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--lc-border);
+    }
+
+    /* ── Page shell ─────────────────────────────────────── */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 16px 80px;
+    }
+
+    /* ── Page title ─────────────────────────────────────── */
+    .page-title {
+      margin-bottom: 32px;
+    }
+
+    .page-title h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--lc-navy);
+      line-height: 1.15;
+    }
+
+    .page-title p {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--lc-muted);
+    }
+
+    /* ── Add task card ───────────────────────────────────── */
+    .add-card {
+      background: var(--lc-card);
+      border: 1px solid var(--lc-border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+    }
+
+    .add-card label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--lc-muted);
+      margin-bottom: 10px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .add-row input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      border: 1.5px solid var(--lc-border);
+      border-radius: var(--radius-btn);
+      background: var(--lc-bg);
+      color: var(--lc-text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .add-row input[type="text"]::placeholder { color: #aab4c6; }
+    .add-row input[type="text"]:focus { border-color: var(--lc-blue); background: #fff; }
+
+    .add-row input[type="date"] {
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      border: 1.5px solid var(--lc-border);
+      border-radius: var(--radius-btn);
+      background: var(--lc-bg);
+      color: var(--lc-text);
+      outline: none;
+      transition: border-color 0.15s;
+      cursor: pointer;
+    }
+
+    .add-row input[type="date"]:focus { border-color: var(--lc-blue); background: #fff; }
+
+    .btn-add {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      background: var(--lc-blue);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-btn);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover { background: #1568bf; }
+    .btn-add:active { transform: scale(0.97); }
+
+    .btn-add svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+
+    /* ── Toolbar ─────────────────────────────────────────── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid var(--lc-border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .filters button {
+      padding: 5px 14px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--lc-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filters button.active {
+      background: var(--lc-blue);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(28,124,219,0.25);
+    }
+
+    .filters button:hover:not(.active) { color: var(--lc-blue); }
+
+    .stats-label {
+      font-size: 0.8rem;
+      color: var(--lc-muted);
+    }
+
+    .stats-label strong { color: var(--lc-blue); font-weight: 600; }
+
+    /* ── Drag hint ───────────────────────────────────────── */
+    .drag-hint {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      color: #b0bdd4;
+      margin-bottom: 12px;
+    }
+
+    .drag-hint svg { width: 12px; height: 12px; fill: none; stroke: #b0bdd4; stroke-width: 1.8; }
+
+    /* ── Todo list ───────────────────────────────────────── */
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ── Todo item ───────────────────────────────────────── */
+    .todo-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      background: var(--lc-card);
+      border: 1px solid var(--lc-border);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.15s, border-color 0.15s, opacity 0.2s;
+      animation: fadeSlide 0.18s ease;
+      cursor: default;
+      user-select: none;
+      position: relative;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .todo-item:hover { border-color: var(--lc-blue-mid); box-shadow: 0 2px 12px rgba(28,124,219,0.1); }
+
+    .todo-item.dragging {
+      opacity: 0.45;
+      border-color: var(--lc-blue);
+      box-shadow: var(--shadow-drag);
+      z-index: 50;
+    }
+
+    .todo-item.drag-over {
+      border-color: var(--lc-blue);
+      border-style: dashed;
+      background: var(--lc-blue-lt);
+    }
+
+    .todo-item.completed { opacity: 0.52; }
+    .todo-item.completed .todo-text { text-decoration: line-through; color: var(--lc-muted); }
+
+    /* drag handle */
+    .drag-handle {
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s;
+      padding: 2px;
+      border-radius: 4px;
+    }
+
+    .todo-item:hover .drag-handle { opacity: 1; }
+    .drag-handle:active { cursor: grabbing; }
+
+    .drag-handle svg {
+      width: 14px; height: 14px;
+      fill: var(--lc-muted);
+    }
+
+    /* checkbox */
+    .check-btn {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--lc-border);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+      padding: 0;
+      position: relative;
+    }
+
+    .check-btn:hover { border-color: var(--lc-blue); }
+
+    .todo-item.completed .check-btn {
+      background: var(--lc-blue);
+      border-color: var(--lc-blue);
+    }
+
+    .check-btn svg {
+      width: 10px; height: 10px;
+      stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; fill: none;
+      opacity: 0; transition: opacity 0.1s;
+    }
+
+    .todo-item.completed .check-btn svg { opacity: 1; }
+
+    /* task body */
+    .todo-body {
+      min-width: 0;
+    }
+
+    .todo-text {
+      font-size: 0.92rem;
+      color: var(--lc-text);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    /* due date pill */
+    .due-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+    }
+
+    .due-pill svg { width: 10px; height: 10px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .due-pill.overdue   { background: #fff1f1; border-color: #fccaca; color: var(--lc-overdue); }
+    .due-pill.overdue svg { stroke: var(--lc-overdue); }
+    .due-pill.soon      { background: #fffbeb; border-color: #fde68a; color: var(--lc-soon); }
+    .due-pill.soon svg  { stroke: var(--lc-soon); }
+    .due-pill.ok        { background: #f0fdf4; border-color: #bbf7d0; color: var(--lc-ok); }
+    .due-pill.ok svg    { stroke: var(--lc-ok); }
+    .due-pill.none      { background: var(--lc-bg); border-color: var(--lc-border); color: var(--lc-muted); }
+    .due-pill.none svg  { stroke: var(--lc-muted); }
+
+    /* delete */
+    .delete-btn {
+      flex-shrink: 0;
+      width: 28px; height: 28px;
+      border: none; background: transparent; cursor: pointer;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.15s, background 0.15s;
+      padding: 0;
+    }
+
+    .todo-item:hover .delete-btn { opacity: 1; }
+    .delete-btn:hover { background: #fff0f0; }
+    .delete-btn svg { width: 13px; height: 13px; stroke: #dc2626; stroke-width: 2; stroke-linecap: round; fill: none; }
+
+    /* ── Empty state ─────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 56px 0;
+    }
+
+    .empty-icon {
+      width: 48px; height: 48px;
+      background: var(--lc-blue-lt);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+
+    .empty-icon svg { width: 22px; height: 22px; stroke: var(--lc-blue); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+    .empty-state h3 { font-size: 1rem; font-weight: 600; color: var(--lc-navy); margin-bottom: 6px; }
+    .empty-state p  { font-size: 0.85rem; color: var(--lc-muted); }
+
+    /* ── Scrollbar ───────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--lc-blue-mid); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-brand">
+      <!-- LangChain icon (lozenge / chain link mark) -->
+      <svg class="header-logo" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="28" height="28" rx="7" fill="#1c7cdb"/>
+        <path d="M8 14.5C8 12.567 9.567 11 11.5 11H14V9H11.5C8.462 9 6 11.462 6 14.5s2.462 5.5 5.5 5.5H14v-2h-2.5C9.567 18 8 16.433 8 14.5z" fill="white"/>
+        <path d="M20 14.5C20 16.433 18.433 18 16.5 18H14v2h2.5C19.538 20 22 17.538 22 14.5S19.538 9 16.5 9H14v2h2.5C18.433 11 20 12.567 20 14.5z" fill="white"/>
+        <rect x="11" y="13" width="6" height="3" rx="1.5" fill="white"/>
+      </svg>
+      <span>LangChain</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title">
+      <h1>Amy's To-Do List</h1>
+      <p>Drag to reorder · Click to complete · Add a due date</p>
+    </div>
+
+    <!-- Add card -->
+    <div class="add-card">
+      <label>New task</label>
+      <div class="add-row">
+        <input type="text" id="todoInput" placeholder="What needs to be done?" maxlength="200" autocomplete="off" />
+        <input type="date" id="dueDateInput" title="Due date (optional)" />
+        <button class="btn-add" id="addBtn">
+          <svg viewBox="0 0 14 14"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Add task
+        </button>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="filters">
+        <button class="active" data-filter="all">All</button>
+        <button data-filter="active">Active</button>
+        <button data-filter="completed">Completed</button>
+      </div>
+      <span class="stats-label" id="stats"></span>
+    </div>
+
+    <div class="drag-hint">
+      <svg viewBox="0 0 12 12"><circle cx="4" cy="3" r="1"/><circle cx="8" cy="3" r="1"/><circle cx="4" cy="6" r="1"/><circle cx="8" cy="6" r="1"/><circle cx="4" cy="9" r="1"/><circle cx="8" cy="9" r="1"/></svg>
+      Drag tasks to reorder
+    </div>
+
+    <div class="todo-list" id="todoList"></div>
+  </main>
+
+  <script>
+    // ── State ──────────────────────────────────────────────
+    let todos  = JSON.parse(localStorage.getItem('lc-todos') || '[]');
+    let filter = 'all';
+    let dragSrcId = null;
+
+    function save() { localStorage.setItem('lc-todos', JSON.stringify(todos)); }
+
+    // ── Actions ────────────────────────────────────────────
+    function addTodo() {
+      const text = document.getElementById('todoInput').value.trim();
+      if (!text) return;
+      const due = document.getElementById('dueDateInput').value || null;
+      todos.unshift({ id: Date.now(), text, completed: false, due });
+      document.getElementById('todoInput').value = '';
+      document.getElementById('dueDateInput').value = '';
+      save();
+      render();
+    }
+
+    function toggleTodo(id) {
+      const t = todos.find(t => t.id === id);
+      if (t) t.completed = !t.completed;
+      save(); render();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(t => t.id !== id);
+      save(); render();
+    }
+
+    // ── Due date helpers ───────────────────────────────────
+    function duePillData(due, completed) {
+      if (!due) return { cls: 'none', label: 'No due date', icon: calendarIcon() };
+      const today = new Date(); today.setHours(0,0,0,0);
+      const d = new Date(due + 'T00:00:00');
+      const diff = Math.round((d - today) / 86400000);
+      if (completed) return { cls: 'none', label: fmtDate(due), icon: calendarIcon() };
+      if (diff < 0)  return { cls: 'overdue', label: `Overdue · ${fmtDate(due)}`, icon: calendarIcon() };
+      if (diff === 0) return { cls: 'soon',   label: 'Due today',                 icon: calendarIcon() };
+      if (diff === 1) return { cls: 'soon',   label: 'Due tomorrow',              icon: calendarIcon() };
+      if (diff <= 3)  return { cls: 'soon',   label: `Due in ${diff} days`,       icon: calendarIcon() };
+      return { cls: 'ok', label: fmtDate(due), icon: calendarIcon() };
+    }
+
+    function fmtDate(s) {
+      const d = new Date(s + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function calendarIcon() {
+      return `<svg viewBox="0 0 12 12"><rect x="1" y="2" width="10" height="9" rx="1.5"/><line x1="4" y1="1" x2="4" y2="3"/><line x1="8" y1="1" x2="8" y2="3"/><line x1="1" y1="5" x2="11" y2="5"/></svg>`;
+    }
+
+    function escHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ── Render ─────────────────────────────────────────────
+    function render() {
+      const list   = document.getElementById('todoList');
+      const stats  = document.getElementById('stats');
+      const active = todos.filter(t => !t.completed).length;
+      const total  = todos.length;
+
+      stats.innerHTML = total === 0
+        ? ''
+        : `<strong>${active}</strong> of ${total} remaining`;
+
+      const visible = todos.filter(t => {
+        if (filter === 'active')    return !t.completed;
+        if (filter === 'completed') return  t.completed;
+        return true;
+      });
+
+      if (visible.length === 0) {
+        const msg = {
+          all:       { title: 'All clear!',         sub: 'Add a task above to get started.' },
+          active:    { title: 'Nothing active',      sub: 'All caught up — great work!' },
+          completed: { title: 'No completed tasks',  sub: 'Finish something to see it here.' },
+        }[filter];
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h3>${msg.title}</h3>
+            <p>${msg.sub}</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      visible.forEach(todo => {
+        const pill = duePillData(todo.due, todo.completed);
+        const item = document.createElement('div');
+        item.className = 'todo-item' + (todo.completed ? ' completed' : '');
+        item.draggable = true;
+        item.dataset.id = todo.id;
+
+        item.innerHTML = `
+          <div class="drag-handle" title="Drag to reorder">
+            <svg viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="4.5" cy="3.5" r="1.1"/><circle cx="9.5" cy="3.5" r="1.1"/>
+              <circle cx="4.5" cy="7"   r="1.1"/><circle cx="9.5" cy="7"   r="1.1"/>
+              <circle cx="4.5" cy="10.5" r="1.1"/><circle cx="9.5" cy="10.5" r="1.1"/>
+            </svg>
+          </div>
+          <button class="check-btn" data-action="toggle" data-id="${todo.id}" title="Mark complete">
+            <svg viewBox="0 0 10 10"><polyline points="1.5 5 4 7.5 8.5 2.5"/></svg>
+          </button>
+          <div class="todo-body">
+            <div class="todo-text">${escHtml(todo.text)}</div>
+            <div class="due-pill ${pill.cls}">${pill.icon}${escHtml(pill.label)}</div>
+          </div>
+          <button class="delete-btn" data-action="delete" data-id="${todo.id}" title="Delete">
+            <svg viewBox="0 0 13 13"><line x1="1.5" y1="1.5" x2="11.5" y2="11.5"/><line x1="11.5" y1="1.5" x2="1.5" y2="11.5"/></svg>
+          </button>
+        `;
+
+        // drag events
+        item.addEventListener('dragstart', onDragStart);
+        item.addEventListener('dragover',  onDragOver);
+        item.addEventListener('dragleave', onDragLeave);
+        item.addEventListener('drop',      onDrop);
+        item.addEventListener('dragend',   onDragEnd);
+
+        list.appendChild(item);
+      });
+    }
+
+    // ── Drag & drop ────────────────────────────────────────
+    function onDragStart(e) {
+      dragSrcId = Number(this.dataset.id);
+      this.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function onDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      this.classList.add('drag-over');
+    }
+
+    function onDragLeave() { this.classList.remove('drag-over'); }
+
+    function onDrop(e) {
+      e.preventDefault();
+      this.classList.remove('drag-over');
+      const targetId = Number(this.dataset.id);
+      if (dragSrcId === null || dragSrcId === targetId) return;
+
+      // reorder in `todos` (not in visible — we want global order preserved)
+      const srcIdx = todos.findIndex(t => t.id === dragSrcId);
+      const tgtIdx = todos.findIndex(t => t.id === targetId);
+      if (srcIdx < 0 || tgtIdx < 0) return;
+      const [item] = todos.splice(srcIdx, 1);
+      todos.splice(tgtIdx, 0, item);
+      save();
+      render();
+    }
+
+    function onDragEnd() {
+      document.querySelectorAll('.todo-item').forEach(el => {
+        el.classList.remove('dragging', 'drag-over');
+      });
+      dragSrcId = null;
+    }
+
+    // ── Event delegation ───────────────────────────────────
+    document.getElementById('todoList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      if (btn.dataset.action === 'toggle') toggleTodo(id);
+      if (btn.dataset.action === 'delete') deleteTodo(id);
+    });
+
+    document.getElementById('addBtn').addEventListener('click', addTodo);
+    document.getElementById('todoInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    document.querySelectorAll('.filters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.filter;
+        document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+      });
+    });
+
+    // Set date input min to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dueDateInput').min = today;
+
+    render();
+  </script>
+</body>
+</html>
