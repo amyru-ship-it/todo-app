@@ -27,6 +27,28 @@
       --radius-btn:   8px;
       --shadow-card:  0 1px 4px rgba(28,124,219,0.07), 0 4px 16px rgba(28,124,219,0.06);
       --shadow-drag:  0 8px 32px rgba(28,124,219,0.18);
+      --lc-header-bg: #ffffff;
+      --lc-input-focus-bg: #ffffff;
+    }
+
+    /* ── Dark theme ─────────────────────────────────────── */
+    :root[data-theme="dark"] {
+      --lc-blue:      #4b9fe8;
+      --lc-blue-lt:   #16283d;
+      --lc-blue-mid:  #2a4a6b;
+      --lc-navy:      #e8eef7;
+      --lc-text:      #dbe3f0;
+      --lc-muted:     #8b9bb5;
+      --lc-border:    #2a3648;
+      --lc-bg:        #0e1626;
+      --lc-card:      #16202f;
+      --lc-overdue:   #f07171;
+      --lc-soon:      #e0a33a;
+      --lc-ok:        #4ac07a;
+      --shadow-card:  0 1px 4px rgba(0,0,0,0.28), 0 4px 16px rgba(0,0,0,0.24);
+      --shadow-drag:  0 8px 32px rgba(0,0,0,0.5);
+      --lc-header-bg: #131c2b;
+      --lc-input-focus-bg: #1c283a;
     }
 
     html, body {
@@ -35,11 +57,12 @@
       background: var(--lc-bg);
       color: var(--lc-text);
       -webkit-font-smoothing: antialiased;
+      transition: background 0.2s, color 0.2s;
     }
 
     /* ── Header ─────────────────────────────────────────── */
     header {
-      background: #fff;
+      background: var(--lc-header-bg);
       border-bottom: 1px solid var(--lc-border);
       padding: 0 32px;
       height: 60px;
@@ -76,6 +99,30 @@
       height: 18px;
       background: var(--lc-border);
     }
+
+    /* ── Theme toggle ───────────────────────────────────── */
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--lc-border);
+      border-radius: var(--radius-btn);
+      background: var(--lc-card);
+      color: var(--lc-muted);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .theme-toggle:hover { border-color: var(--lc-blue); color: var(--lc-blue); }
+    .theme-toggle:active { transform: scale(0.94); }
+    .theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* show sun in dark mode, moon in light mode */
+    .theme-toggle .icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
     /* ── Page shell ─────────────────────────────────────── */
     main {
@@ -144,7 +191,7 @@
     }
 
     .add-row input[type="text"]::placeholder { color: #aab4c6; }
-    .add-row input[type="text"]:focus { border-color: var(--lc-blue); background: #fff; }
+    .add-row input[type="text"]:focus { border-color: var(--lc-blue); background: var(--lc-input-focus-bg); }
 
     .add-row input[type="date"] {
       padding: 10px 12px;
@@ -159,7 +206,7 @@
       cursor: pointer;
     }
 
-    .add-row input[type="date"]:focus { border-color: var(--lc-blue); background: #fff; }
+    .add-row input[type="date"]:focus { border-color: var(--lc-blue); background: var(--lc-input-focus-bg); }
 
     .btn-add {
       display: flex;
@@ -196,7 +243,7 @@
     .filters {
       display: flex;
       gap: 4px;
-      background: #fff;
+      background: var(--lc-card);
       border: 1px solid var(--lc-border);
       border-radius: 8px;
       padding: 3px;
@@ -457,6 +504,10 @@
       </svg>
       <span>LangChain</span>
     </div>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
+    </button>
   </header>
 
   <main>
@@ -510,6 +561,32 @@
     let dragSrcId = null;
 
     function save() { localStorage.setItem('lc-todos', JSON.stringify(todos)); }
+
+    // ── Theme (dark mode) ───────────────────────────────────
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    }
+
+    function initTheme() {
+      const stored = localStorage.getItem('lc-theme');
+      const prefersDark = window.matchMedia
+        && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(stored || (prefersDark ? 'dark' : 'light'));
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      applyTheme(next);
+      localStorage.setItem('lc-theme', next);
+    }
+
+    // Apply saved/system theme immediately to avoid a flash.
+    initTheme();
 
     // ── Auto-synced tasks from Linear & Slack ───────────────
     // These are seeded once (tracked by SEED_VERSION) so they appear
@@ -780,6 +857,16 @@
     document.getElementById('todoInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') addTodo();
     });
+
+    // Dark mode toggle
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+    // Follow the OS preference if the user hasn't set an explicit choice.
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        if (!localStorage.getItem('lc-theme')) applyTheme(e.matches ? 'dark' : 'light');
+      });
+    }
 
     // Status filter (All / Active / Completed)
     document.querySelectorAll('[data-filter]').forEach(btn => {
