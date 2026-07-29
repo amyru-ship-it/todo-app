@@ -593,14 +593,19 @@
     // automatically without duplicating on refresh or clobbering
     // tasks you add or complete yourself. Bump SEED_VERSION when the
     // agent re-syncs a new batch from Linear/Slack.
-    const SEED_VERSION = '2026-07-27';
+    const SEED_VERSION = '2026-07-29';
 
     // Snapshot pulled from the Deployed Eng (DEP) Linear board and the
-    // #eng Slack thread at sync time. Linear had no issues assigned to
-    // Amy at sync time, so the Linear list is currently empty.
+    // #eng Slack thread at sync time.
+    // Last re-synced 2026-07-29 (window: trailing 7 days).
+    //   • Linear (DEP): no issues assigned to — or mentioning — Amy in the
+    //     window, so the Linear list is currently empty.
+    //   • Slack (#eng): the three action items below (all from 2026-07-23)
+    //     are still the only unfinished items @-mentioning Amy; unchanged
+    //     since the previous sync.
     const SEEDED_TASKS = [
-      // --- Linear: issues assigned to Amy on the Deployed Eng board ---
-      // (none assigned at last sync — add here when the agent re-syncs)
+      // --- Linear: issues assigned to / mentioning Amy on the Deployed Eng board ---
+      // (none in the current window — add here when the agent re-syncs)
 
       // --- Slack: messages in #eng that @-mention Amy ---
       {
